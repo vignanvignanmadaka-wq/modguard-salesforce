@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Notes_Required_For_Severe_Action</fullName>
+    <active>true</active>
+    <description>Requires moderator notes for Permanent Ban or Escalation actions.</description>
+    <errorConditionFormula>AND(
+    OR(
+        ISPICKVAL(Action_Type__c, "Permanent Ban"),
+        ISPICKVAL(Action_Type__c, "Escalate to Tier-2")
+    ),
+    ISBLANK(Moderator_Notes__c)
+)</errorConditionFormula>
+    <errorDisplayField>Moderator_Notes__c</errorDisplayField>
+    <errorMessage>Moderator Notes are required when issuing a Permanent Ban or Escalating to Tier-2.</errorMessage>
+</ValidationRule>

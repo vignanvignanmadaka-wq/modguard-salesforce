@@ -1,0 +1,375 @@
+<template>
+    <div class="modguard-shell slds-p-around_medium">
+        <!-- Header Banner -->
+        <div class="modguard-header slds-p-around_medium slds-m-bottom_medium slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
+            <div class="slds-grid slds-grid_vertical-align-center">
+                <img src={logoUrl} alt="ModGuard Logo" class="modguard-logo slds-m-right_medium" />
+                <div>
+                    <h1 class="slds-text-heading_medium slds-text-color_inverse">
+                        ModGuard: Community Trust &amp; Safety Console
+                    </h1>
+                    <p class="slds-text-body_small slds-m-top_xx-small" style="color: #cfe0f5;">
+                        Prioritized moderation queue, member risk intelligence, enforcement audit, and appeals desk
+                    </p>
+                </div>
+            </div>
+            <div>
+                <lightning-button
+                    label="Refresh Console"
+                    icon-name="utility:refresh"
+                    variant="neutral"
+                    onclick={handleRefresh}
+                ></lightning-button>
+            </div>
+        </div>
+
+        <!-- KPI Summary Strip -->
+        <div class="slds-grid slds-gutters_small slds-wrap slds-m-bottom_medium">
+            <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-6">
+                <div class="kpi-card">
+                    <div class="kpi-label">Open Queue</div>
+                    <div class="kpi-value">{metrics.openQueueCount}</div>
+                </div>
+            </div>
+            <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-6">
+                <div class="kpi-card kpi-alert">
+                    <div class="kpi-label">Critical / High</div>
+                    <div class="kpi-value">{metrics.criticalHighCount}</div>
+                </div>
+            </div>
+            <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-6">
+                <div class="kpi-card kpi-alert">
+                    <div class="kpi-label">SLA Breached</div>
+                    <div class="kpi-value">{metrics.slaBreachedCount}</div>
+                </div>
+            </div>
+            <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-6">
+                <div class="kpi-card">
+                    <div class="kpi-label">Open Appeals</div>
+                    <div class="kpi-value">{metrics.openAppealsCount}</div>
+                </div>
+            </div>
+            <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-6">
+                <div class="kpi-card">
+                    <div class="kpi-label">Resolved Today</div>
+                    <div class="kpi-value">{metrics.resolvedTodayCount}</div>
+                </div>
+            </div>
+            <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-6">
+                <div class="kpi-card">
+                    <div class="kpi-label">Avg Risk Score</div>
+                    <div class="kpi-value">{metrics.averageOpenRiskScore}</div>
+                </div>
+            </div>
+        </div>
+
+        <template if:true={isLoading}>
+            <div class="slds-is-relative slds-p-around_large">
+                <lightning-spinner alternative-text="Loading ModGuard Console" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <lightning-tabset variant="scoped">
+            <!-- TAB 1: MODERATION QUEUE -->
+            <lightning-tab label="Moderation Queue" icon-name="utility:shield">
+                <!-- Filter Toolbar -->
+                <div class="slds-box slds-theme_default slds-m-bottom_medium">
+                    <div class="slds-grid slds-gutters_small slds-wrap slds-grid_vertical-align-end">
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_3-of-12">
+                            <lightning-combobox
+                                label="Queue Status"
+                                value={statusFilter}
+                                options={statusOptions}
+                                onchange={handleStatusFilterChange}
+                            ></lightning-combobox>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_3-of-12">
+                            <lightning-combobox
+                                label="Severity"
+                                value={severityFilter}
+                                options={severityOptions}
+                                onchange={handleSeverityFilterChange}
+                            ></lightning-combobox>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_4-of-12">
+                            <lightning-input
+                                type="search"
+                                label="Search Case # or @Handle"
+                                placeholder="e.g. MOD-0001 or @crypto_flash99"
+                                value={searchTerm}
+                                onchange={handleSearchChange}
+                            ></lightning-input>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_2-of-12">
+                            <lightning-button
+                                label="Apply Filters"
+                                variant="brand"
+                                onclick={handleApplyFilters}
+                                stretch
+                            ></lightning-button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Split Pane Workspace -->
+                <div class="slds-grid slds-gutters_medium slds-wrap">
+                    <!-- Left: Prioritized Queue -->
+                    <div class="slds-col slds-size_1-of-1 slds-large-size_5-of-12">
+                        <div class="slds-text-title_caps slds-m-bottom_x-small">
+                            Prioritized Queue ({queueItems.length})
+                        </div>
+                        <template if:true={hasQueueItems}>
+                            <div class="queue-scroll">
+                                <template for:each={queueItems} for:item="item">
+                                    <div
+                                        key={item.Id}
+                                        data-id={item.Id}
+                                        class={item.cardClass}
+                                        onclick={handleSelectItem}
+                                    >
+                                        <div class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
+                                            <span class="slds-text-title_bold">{item.Name} &bull; {item.Report_Reason__c}</span>
+                                            <span class={item.severityBadgeClass}>{item.Severity__c}</span>
+                                        </div>
+                                        <div class="slds-grid slds-grid_align-spread slds-m-top_xx-small slds-text-body_small slds-text-color_weak">
+                                            <span>{item.memberHandle} &bull; {item.Content_Type__c} ({item.Source_Channel__c})</span>
+                                            <span><strong>Risk: {item.Risk_Score__c}</strong></span>
+                                        </div>
+                                        <div class="slds-grid slds-grid_align-spread slds-m-top_xx-small slds-text-body_small">
+                                            <span>Status: <strong>{item.Status__c}</strong> &bull; Reports: {item.Reported_Count__c}</span>
+                                            <span class={item.slaClass}>{item.slaLabel}</span>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+                        <template if:false={hasQueueItems}>
+                            <div class="slds-box slds-theme_default slds-text-align_center slds-p-around_large">
+                                <p class="slds-text-heading_small">No flagged content matches the current filters.</p>
+                            </div>
+                        </template>
+                    </div>
+
+                    <!-- Right: Selected Case Review & Actions -->
+                    <div class="slds-col slds-size_1-of-1 slds-large-size_7-of-12">
+                        <template if:true={selectedItem}>
+                            <div class="slds-box slds-theme_default">
+                                <div class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center slds-m-bottom_small">
+                                    <div>
+                                        <h2 class="slds-text-heading_small">
+                                            {selectedItem.Name} &mdash; {selectedItem.Report_Reason__c}
+                                        </h2>
+                                        <p class="slds-text-body_small slds-text-color_weak">
+                                            Channel: {selectedItem.Source_Channel__c} &bull; Type: {selectedItem.Content_Type__c} &bull;
+                                            AI Confidence: {selectedItem.aiConfidenceFormatted} &bull; Reports: {selectedItem.Reported_Count__c}
+                                        </p>
+                                    </div>
+                                    <div class="slds-text-align_right">
+                                        <span class={selectedItem.severityBadgeClass}>{selectedItem.Severity__c}</span>
+                                        <div class="slds-text-body_small slds-m-top_xx-small">
+                                            Risk Score: <strong>{selectedItem.Risk_Score__c}/100</strong>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Flagged Content Snippet -->
+                                <div class="slds-m-bottom_medium">
+                                    <div class="slds-text-title_caps slds-m-bottom_xx-small">Reported Content</div>
+                                    <div class="snippet-box">{selectedItem.Content_Snippet__c}</div>
+                                </div>
+
+                                <!-- Author Trust Profile -->
+                                <div class="slds-box slds-theme_shade slds-m-bottom_medium">
+                                    <div class="slds-grid slds-grid_align-spread slds-wrap">
+                                        <div>
+                                            <div class="slds-text-title_caps">Community Member</div>
+                                            <div class="slds-text-heading_small">{selectedItem.memberHandle}</div>
+                                        </div>
+                                        <div class="slds-grid slds-gutters_medium">
+                                            <div class="slds-col">
+                                                <div class="slds-text-body_small slds-text-color_weak">Trust Score</div>
+                                                <div class="slds-text-title_bold">{selectedItem.memberTrustScore}</div>
+                                            </div>
+                                            <div class="slds-col">
+                                                <div class="slds-text-body_small slds-text-color_weak">Strikes</div>
+                                                <div class="slds-text-title_bold">{selectedItem.memberStrikeCount}</div>
+                                            </div>
+                                            <div class="slds-col">
+                                                <div class="slds-text-body_small slds-text-color_weak">Account Status</div>
+                                                <div class="slds-text-title_bold">{selectedItem.memberAccountStatus}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <template if:true={hasMemberActions}>
+                                        <div class="slds-m-top_small slds-border_top slds-p-top_x-small">
+                                            <div class="slds-text-title_caps slds-m-bottom_xx-small">Recent Enforcement History</div>
+                                            <template for:each={memberHistory.recentActions} for:item="act">
+                                                <div key={act.Id} class="history-item slds-text-body_small">
+                                                    <strong>{act.Action_Type__c}</strong> ({act.Policy_Violation__c}) &mdash; {act.Moderator_Notes__c}
+                                                </div>
+                                            </template>
+                                        </div>
+                                    </template>
+                                </div>
+
+                                <!-- Enforcement Decision Form -->
+                                <div class="slds-grid slds-gutters_small slds-wrap slds-m-bottom_small">
+                                    <div class="slds-col slds-size_1-of-1 slds-medium-size_6-of-12">
+                                        <lightning-combobox
+                                            label="Policy Violation Category"
+                                            value={selectedPolicyViolation}
+                                            options={policyOptions}
+                                            onchange={handlePolicyChange}
+                                        ></lightning-combobox>
+                                    </div>
+                                    <div class="slds-col slds-size_1-of-1 slds-medium-size_6-of-12 slds-grid slds-grid_vertical-align-end">
+                                        <span class="slds-text-body_small slds-text-color_weak">
+                                            Notes are mandatory for <strong>Escalate to Tier-2</strong> and <strong>Permanent Ban</strong>.
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <lightning-textarea
+                                    label="Moderator Audit Notes"
+                                    placeholder="Document policy rationale, context, or escalation details..."
+                                    value={moderatorNotes}
+                                    onchange={handleNotesChange}
+                                    class="slds-m-bottom_medium"
+                                ></lightning-textarea>
+
+                                <!-- Enforcement Action Buttons -->
+                                <div class="slds-grid slds-wrap slds-gutters_xx-small">
+                                    <div class="slds-col slds-m-bottom_x-small">
+                                        <lightning-button
+                                            label="Approve (Safe)"
+                                            variant="success"
+                                            data-action="Dismiss / Approve"
+                                            onclick={handleDecisionClick}
+                                            disabled={isSubmitting}
+                                        ></lightning-button>
+                                    </div>
+                                    <div class="slds-col slds-m-bottom_x-small">
+                                        <lightning-button
+                                            label="Issue Warning"
+                                            variant="neutral"
+                                            data-action="Issue Warning"
+                                            onclick={handleDecisionClick}
+                                            disabled={isSubmitting}
+                                        ></lightning-button>
+                                    </div>
+                                    <div class="slds-col slds-m-bottom_x-small">
+                                        <lightning-button
+                                            label="Remove Content"
+                                            variant="brand"
+                                            data-action="Remove Content"
+                                            onclick={handleDecisionClick}
+                                            disabled={isSubmitting}
+                                        ></lightning-button>
+                                    </div>
+                                    <div class="slds-col slds-m-bottom_x-small">
+                                        <lightning-button
+                                            label="Suspend 7d"
+                                            variant="destructive-text"
+                                            data-action="Suspend Member (7d)"
+                                            onclick={handleDecisionClick}
+                                            disabled={isSubmitting}
+                                        ></lightning-button>
+                                    </div>
+                                    <div class="slds-col slds-m-bottom_x-small">
+                                        <lightning-button
+                                            label="Escalate Tier-2"
+                                            variant="neutral"
+                                            data-action="Escalate to Tier-2"
+                                            onclick={handleDecisionClick}
+                                            disabled={isSubmitting}
+                                        ></lightning-button>
+                                    </div>
+                                    <div class="slds-col slds-m-bottom_x-small">
+                                        <lightning-button
+                                            label="Permanent Ban"
+                                            variant="destructive"
+                                            data-action="Permanent Ban"
+                                            onclick={handleDecisionClick}
+                                            disabled={isSubmitting}
+                                        ></lightning-button>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                        <template if:false={selectedItem}>
+                            <div class="slds-box slds-theme_default slds-text-align_center slds-p-around_xx-large">
+                                <p class="slds-text-heading_small">Select a flagged item from the queue to inspect and act.</p>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </lightning-tab>
+
+            <!-- TAB 2: APPEALS DESK -->
+            <lightning-tab label="Appeals Desk" icon-name="utility:cases">
+                <template if:true={hasAppeals}>
+                    <div class="slds-grid slds-gutters_medium slds-wrap">
+                        <template for:each={appeals} for:item="apl">
+                            <div key={apl.Id} class="slds-col slds-size_1-of-1 slds-medium-size_6-of-12 slds-m-bottom_medium">
+                                <div class="appeal-card">
+                                    <div class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
+                                        <span class="slds-text-title_bold">
+                                            {apl.Name} &bull; {apl.memberHandle} ({apl.caseName})
+                                        </span>
+                                        <lightning-badge label={apl.Appeal_Status__c}></lightning-badge>
+                                    </div>
+                                    <p class="slds-text-body_small slds-text-color_weak slds-m-top_xx-small">
+                                        Original Flag: {apl.reportReason} &bull; Trust Score: {apl.memberTrustScore}
+                                    </p>
+                                    <div class="snippet-box slds-m-top_small slds-m-bottom_small">
+                                        <strong>Appeal Statement:</strong> {apl.Appeal_Reason__c}
+                                    </div>
+                                    <template if:true={apl.isOpen}>
+                                        <lightning-input
+                                            label="Reviewer Decision Notes"
+                                            data-id={apl.Id}
+                                            value={apl.draftNotes}
+                                            onchange={handleAppealNotesChange}
+                                            class="slds-m-bottom_small"
+                                        ></lightning-input>
+                                        <div class="slds-grid slds-gutters_small">
+                                            <div class="slds-col">
+                                                <lightning-button
+                                                    label="Uphold Penalty"
+                                                    variant="neutral"
+                                                    data-id={apl.Id}
+                                                    data-decision="Upheld"
+                                                    onclick={handleResolveAppeal}
+                                                ></lightning-button>
+                                            </div>
+                                            <div class="slds-col">
+                                                <lightning-button
+                                                    label="Overturn &amp; Restore"
+                                                    variant="success"
+                                                    data-id={apl.Id}
+                                                    data-decision="Overturned"
+                                                    onclick={handleResolveAppeal}
+                                                ></lightning-button>
+                                            </div>
+                                        </div>
+                                    </template>
+                                    <template if:false={apl.isOpen}>
+                                        <p class="slds-text-body_small">
+                                            <strong>Decision Notes:</strong> {apl.Reviewer_Decision_Notes__c}
+                                        </p>
+                                    </template>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+                <template if:false={hasAppeals}>
+                    <div class="slds-box slds-theme_default slds-text-align_center slds-p-around_large">
+                        <p class="slds-text-heading_small">No appeals found.</p>
+                    </div>
+                </template>
+            </lightning-tab>
+        </lightning-tabset>
+    </div>
+</template>

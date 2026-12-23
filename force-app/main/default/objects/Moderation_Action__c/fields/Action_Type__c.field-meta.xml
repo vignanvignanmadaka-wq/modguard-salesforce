@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Action_Type__c</fullName>
+    <label>Action Type</label>
+    <required>false</required>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Dismiss / Approve</fullName>
+                <default>false</default>
+                <label>Dismiss / Approve</label>
+            </value>
+            <value>
+                <fullName>Issue Warning</fullName>
+                <default>false</default>
+                <label>Issue Warning</label>
+            </value>
+            <value>
+                <fullName>Remove Content</fullName>
+                <default>false</default>
+                <label>Remove Content</label>
+            </value>
+            <value>
+                <fullName>Suspend Member (7d)</fullName>
+                <default>false</default>
+                <label>Suspend Member (7d)</label>
+            </value>
+            <value>
+                <fullName>Permanent Ban</fullName>
+                <default>false</default>
+                <label>Permanent Ban</label>
+            </value>
+            <value>
+                <fullName>Escalate to Tier-2</fullName>
+                <default>false</default>
+                <label>Escalate to Tier-2</label>
+            </value>
+            <value>
+                <fullName>Overturn Appeal</fullName>
+                <default>false</default>
+                <label>Overturn Appeal</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

@@ -1,0 +1,15 @@
+{
+  "name": "modguard-salesforce",
+  "private": true,
+  "version": "1.0.0",
+  "description": "ModGuard: Community Content Moderation & Trust-Safety Console for Salesforce",
+  "scripts": {
+    "lint": "eslint **/{aura,lwc}/**/*.js",
+    "test:unit": "sfdx-lwc-jest",
+    "test:unit:watch": "sfdx-lwc-jest --watch"
+  },
+  "devDependencies": {
+    "@salesforce/sfdx-lwc-jest": "^5.0.0",
+    "eslint": "^9.0.0"
+  }
+}

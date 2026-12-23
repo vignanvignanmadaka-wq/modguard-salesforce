@@ -1,0 +1,154 @@
+.modguard-shell {
+    background-color: #f3f5f8;
+    min-height: 760px;
+}
+
+.modguard-header {
+    background: linear-gradient(135deg, #0b1f3a 0%, #16325c 100%);
+    color: #ffffff;
+    border-radius: 0.5rem;
+}
+
+.modguard-logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 0.45rem;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    object-fit: cover;
+}
+
+.kpi-card {
+    background: #ffffff;
+    border: 1px solid #dde3ec;
+    border-radius: 0.5rem;
+    padding: 0.85rem 1rem;
+}
+
+.kpi-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #5c6b7f;
+    font-weight: 700;
+}
+
+.kpi-value {
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: #16325c;
+    margin-top: 0.2rem;
+}
+
+.kpi-alert .kpi-value {
+    color: #ba0517;
+}
+
+.queue-scroll {
+    max-height: 620px;
+    overflow-y: auto;
+    padding-right: 0.25rem;
+}
+
+.queue-card {
+    background: #ffffff;
+    border: 1px solid #d8dde6;
+    border-left: 4px solid #747474;
+    border-radius: 0.45rem;
+    padding: 0.75rem 0.9rem;
+    cursor: pointer;
+    transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.queue-card:hover {
+    box-shadow: 0 2px 8px rgba(11, 31, 58, 0.12);
+}
+
+.queue-card-selected {
+    background: #f0f7ff;
+    border-color: #0176d3;
+    box-shadow: 0 2px 8px rgba(1, 118, 211, 0.18);
+}
+
+.sev-critical {
+    border-left-color: #ba0517;
+}
+
+.sev-high {
+    border-left-color: #dd7a01;
+}
+
+.sev-medium {
+    border-left-color: #0176d3;
+}
+
+.sev-low {
+    border-left-color: #2e844a;
+}
+
+.badge-critical {
+    background: #fde8ea;
+    color: #ba0517;
+    font-weight: 700;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+}
+
+.badge-high {
+    background: #fff1e0;
+    color: #a95400;
+    font-weight: 700;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+}
+
+.badge-medium {
+    background: #e6f2fc;
+    color: #0159a0;
+    font-weight: 700;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+}
+
+.badge-low {
+    background: #e9f6ee;
+    color: #1f6b39;
+    font-weight: 700;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+}
+
+.snippet-box {
+    background: #f8fafc;
+    border: 1px solid #d8dde6;
+    border-radius: 0.45rem;
+    padding: 0.9rem 1rem;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: #1c2430;
+    white-space: pre-wrap;
+}
+
+.sla-overdue {
+    color: #ba0517;
+    font-weight: 700;
+}
+
+.history-item {
+    border-bottom: 1px solid #eceff4;
+    padding: 0.45rem 0;
+}
+
+.history-item:last-child {
+    border-bottom: none;
+}
+
+.appeal-card {
+    background: #ffffff;
+    border: 1px solid #d8dde6;
+    border-radius: 0.5rem;
+    padding: 1rem;
+}
