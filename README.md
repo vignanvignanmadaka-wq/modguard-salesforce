@@ -1,6 +1,24 @@
+<div align="center">
+  <img src="assets/modguard-app-banner.png" alt="ModGuard Trust and Safety Console Banner" width="100%" />
+</div>
+
 # ModGuard: Community Content Moderation & Trust-Safety Console
 
+[![Salesforce SFDX](https://img.shields.io/badge/Salesforce-SFDX_API_v62.0-00A1E0?style=flat-square&logo=salesforce&logoColor=white)](sfdx-project.json)
+[![Apex](https://img.shields.io/badge/Backend-Apex_%26_Triggers-1798C1?style=flat-square)](force-app/main/default/classes)
+[![LWC](https://img.shields.io/badge/UI-Lightning_Web_Components-032D60?style=flat-square)](force-app/main/default/lwc/modGuardConsole)
+[![License: MIT](https://img.shields.io/badge/License-MIT-10b981?style=flat-square)](LICENSE)
+
 A complete Salesforce Developer (SFDX) application for managing community content moderation queues, automated risk scoring, SLA tracking, enforcement audit logs, member trust scores, and user appeals.
+
+```mermaid
+flowchart LR
+  Flagged["Flagged_Content__c Insert/Update"] --> Trigger["ModGuardContentTrigger"]
+  Trigger --> Risk["ModGuardRiskEngine (Risk Score, Severity, SLA)"]
+  LWC["modGuardConsole LWC"] --> Service["ModGuardModerationService (with sharing / USER_MODE)"]
+  Service --> Audit["Moderation_Action__c Immutable Audit Log"]
+  Service --> Appeals["Moderation_Appeal__c Resolution & Trust Restore"]
+```
 
 ---
 
